@@ -58,6 +58,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var tabCount: TextView
     private lateinit var prefs: SharedPreferences
     private lateinit var overlays: Overlays
+    private val pickOverlay = registerForActivityResult(ActivityResultContracts.OpenDocument()) { overlays.setImage(it) }
 
     private val tabs = mutableListOf<WebView>()
     private val scripts = HashMap<WebView, ScriptHandler>()
@@ -150,7 +151,7 @@ class MainActivity : AppCompatActivity() {
         stage.addView(container, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
         stage.addView(layer, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
         parent.addView(stage, at, params)
-        overlays = Overlays(this, layer)
+        overlays = Overlays(this, layer, Runnable { pickOverlay.launch(arrayOf("image/*")) })
 
         newTab(null)
         Updater.check(this, BuildConfig.REPO, BuildConfig.VERSION_CODE, false)
@@ -197,6 +198,8 @@ class MainActivity : AppCompatActivity() {
         m.menu.add(0, 11, 0, "Lưu bộ lớp phủ")
         m.menu.add(0, 12, 0, "Mở bộ lớp phủ")
         m.menu.add(0, 13, 0, "Kiểm tra cập nhật (bản ${BuildConfig.VERSION_CODE})")
+        m.menu.add(0, 14, 0, if (overlays.isLocked) "Mở khóa lớp phủ để sửa" else "Khóa lớp phủ (bấm xuyên qua)")
+        m.menu.add(0, 15, 0, "Tự mở lớp phủ cho trang này")
         m.setOnMenuItemClickListener {
             when (it.itemId) {
                 1 -> newTab(null)
@@ -211,6 +214,8 @@ class MainActivity : AppCompatActivity() {
                 10 -> overlays.toggle()
                 11 -> overlays.save()
                 12 -> overlays.open()
+                14 -> overlays.toggleLock()
+                15 -> overlays.autoRule()
                 13 -> Updater.check(this, BuildConfig.REPO, BuildConfig.VERSION_CODE, true)
             }
             true
@@ -240,6 +245,9 @@ class MainActivity : AppCompatActivity() {
         w.webViewClient = object : WebViewClient() {
             override fun onPageStarted(v: WebView, url: String, f: Bitmap?) {
                 if (v === web) urlBar.setText(if (url.startsWith("about:")) "" else url)
+            }
+            override fun doUpdateVisitedHistory(v: WebView, url: String, isReload: Boolean) {
+                if (v === web) overlays.match(url)
             }
             override fun onPageFinished(v: WebView, url: String) {
                 if (saveData && !url.startsWith("about:")) HistoryStore.add(prefs, url, v.title)
@@ -339,6 +347,7 @@ class MainActivity : AppCompatActivity() {
         tabs.forEachIndexed { idx, w -> w.visibility = if (idx == i) View.VISIBLE else View.GONE }
         val u = web.url ?: ""
         urlBar.setText(if (u.startsWith("about:")) "" else u)
+        overlays.match(u)
         updateUi()
     }
 
