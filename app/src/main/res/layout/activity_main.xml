@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="#FFFFFF" android:orientation="vertical">
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:gravity="center_vertical" android:orientation="horizontal"
+        android:paddingLeft="8dp" android:paddingRight="4dp"
+        android:paddingTop="6dp" android:paddingBottom="6dp">
+
+        <EditText android:id="@+id/urlBar" android:layout_width="0dp"
+            android:layout_height="40dp" android:layout_weight="1"
+            android:background="@drawable/bg_url" android:hint="Tìm kiếm hoặc nhập địa chỉ"
+            android:imeOptions="actionGo" android:inputType="textUri"
+            android:paddingLeft="16dp" android:paddingRight="16dp"
+            android:selectAllOnFocus="true" android:singleLine="true"
+            android:textColor="#202124" android:textColorHint="#80868B" android:textSize="14sp" />
+
+        <TextView android:id="@+id/tabCount" android:layout_width="28dp"
+            android:layout_height="28dp" android:layout_marginLeft="10dp"
+            android:background="@drawable/bg_tab" android:gravity="center"
+            android:text="1" android:textColor="#202124" android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <TextView android:id="@+id/menuBtn" android:layout_width="44dp"
+            android:layout_height="40dp" android:gravity="center"
+            android:text="⋮" android:textColor="#202124" android:textSize="24sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <ProgressBar android:id="@+id/progress" style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="match_parent" android:layout_height="2dp"
+        android:progressTint="#1A73E8" android:visibility="invisible" />
+
+    <FrameLayout android:id="@+id/container" android:layout_width="match_parent"
+        android:layout_height="0dp" android:layout_weight="1" />
+</LinearLayout>
